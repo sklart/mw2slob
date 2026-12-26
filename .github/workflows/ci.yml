@@ -8,14 +8,14 @@ jobs:
   reliability:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           path: mw2slob
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: sklart/slob
           path: slob
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Install dependencies
