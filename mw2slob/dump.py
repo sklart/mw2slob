@@ -26,13 +26,13 @@ log = logging.getLogger(__name__)
 
 def replace_extensions(path: str, new_exts: Iterable = ()) -> str:
     """
-    >>> replace_extensions("/a/b/c/dump.njson.tar.gz")
+    >>> replace_extensions("/a/b/c/dump.njson.tar.gz").replace(os.sep, "/")
     '/a/b/c/dump'
     >>> replace_extensions("dump.njson.tar.gz")
     'dump'
     >>> replace_extensions("dump.njson.tar.gz", new_exts=["slob"])
     'dump.slob'
-    >>> replace_extensions("/a/b/c/dump.njson.tar.gz", new_exts=["siteinfo", "json"])
+    >>> replace_extensions("/a/b/c/dump.njson.tar.gz", new_exts=["siteinfo", "json"]).replace(os.sep, "/")
     '/a/b/c/dump.siteinfo.json'
     """
     basename = os.path.basename(path)
@@ -106,9 +106,9 @@ def dump_sidecar_path(dump_files: Sequence[str], ext: str) -> str:
     it without the _chunk_N suffix, with extension `ext`.
 
     >>> dump_sidecar_path(["/d/simplewiki_namespace_0_chunk_0.tar.gz",
-    ...                    "/d/simplewiki_namespace_0_chunk_1.tar.gz"], "pages.sqlite")
+    ...                    "/d/simplewiki_namespace_0_chunk_1.tar.gz"], "pages.sqlite").replace(os.sep, "/")
     '/d/simplewiki_namespace_0.pages.sqlite'
-    >>> dump_sidecar_path(["/d/enwiki_namespace_0.tar.gz"], "records.sqlite")
+    >>> dump_sidecar_path(["/d/enwiki_namespace_0.tar.gz"], "records.sqlite").replace(os.sep, "/")
     '/d/enwiki_namespace_0.records.sqlite'
     """
     first = os.path.expanduser(dump_files[0])

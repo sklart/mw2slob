@@ -2,37 +2,40 @@
 the slob it makes."""
 
 import json
-
-import pytest
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from mw2slob import cli, dump
 
 
-@pytest.mark.parametrize(
-    "dump_files",
-    [
-        ["enwiki_namespace_0.tar.gz"],
-        ["enwiki_namespace_0_chunk_0.tar.gz", "enwiki_namespace_0_chunk_1.tar.gz"],
-    ],
-    ids=["single", "chunks"],
-)
-def test_default_siteinfo(tmp_path, dump_files):
-    """Without --siteinfo, the siteinfo next to the dump, named after it"""
-    siteinfo = {"general": {"sitename": "Wikipedia"}}
-    (tmp_path / "enwiki_namespace_0.siteinfo.json").write_text(json.dumps(siteinfo))
-    args = cli.arg_parser().parse_args(["dump", *(str(tmp_path / f) for f in dump_files)])
-    assert dump.get_siteinfo(args) == siteinfo
+SINGLE_DUMP = ("enwiki_namespace_0.tar.gz",)
+CHUNKED_DUMP = ("enwiki_namespace_0_chunk_0.tar.gz", "enwiki_namespace_0_chunk_1.tar.gz")
 
 
-@pytest.mark.parametrize(
-    "dump_files",
-    [
-        ["/d/enwiki_namespace_0.tar.gz"],
-        ["/d/enwiki_namespace_0_chunk_0.tar.gz", "/d/enwiki_namespace_0_chunk_1.tar.gz"],
-    ],
-    ids=["single", "chunks"],
-)
-def test_default_outname(dump_files):
-    """Without -o, in the current directory, named after the dump"""
-    args = cli.arg_parser().parse_args(["dump", *dump_files])
-    assert dump.get_outname(args) == "enwiki_namespace_0.slob"
+class DumpDefaultsTest(unittest.TestCase):
+    def assert_default_siteinfo(self, dump_files):
+        siteinfo = {"general": {"sitename": "Wikipedia"}}
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "enwiki_namespace_0.siteinfo.json").write_text(
+                json.dumps(siteinfo), encoding="utf-8"
+            )
+            args = cli.arg_parser().parse_args(["dump", *(str(root / f) for f in dump_files)])
+            self.assertEqual(dump.get_siteinfo(args), siteinfo)
+
+    def assert_default_outname(self, dump_files):
+        args = cli.arg_parser().parse_args(["dump", *(f"/d/{f}" for f in dump_files)])
+        self.assertEqual(dump.get_outname(args), "enwiki_namespace_0.slob")
+
+    def test_single_dump_siteinfo(self):
+        self.assert_default_siteinfo(SINGLE_DUMP)
+
+    def test_chunked_dump_siteinfo(self):
+        self.assert_default_siteinfo(CHUNKED_DUMP)
+
+    def test_single_dump_outname(self):
+        self.assert_default_outname(SINGLE_DUMP)
+
+    def test_chunked_dump_outname(self):
+        self.assert_default_outname(CHUNKED_DUMP)
